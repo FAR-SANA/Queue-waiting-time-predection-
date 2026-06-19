@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue AI Predictor</title>
+
+    <!-- ✅ FIXED STATIC CSS PATH -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Icons -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="bg-animation"></div>
+
+    <div class="container">
+
+        <div class="card">
+
+            <div class="icon">
+                <i class="fas fa-brain"></i>
+            </div>
+
+            <h1>Queue AI Predictor</h1>
+            <p>Smart LSTM-based waiting time prediction system</p>
+
+            <!-- INPUT -->
+            <div class="input-box">
+                <input type="text" id="queueInput"
+                    placeholder="Enter values (comma separated)">
+            </div>
+
+            <!-- BUTTON -->
+            <button class="btn" onclick="predictTime()">
+                <i class="fas fa-bolt"></i> Predict Now
+            </button>
+
+            <!-- RESULT -->
+            <div class="result">
+                <div class="label">Predicted Waiting Time</div>
+                <div id="predictionResult">-- mins</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JS -->
+   <script>
+async function predictTime() {
+    const input = document.getElementById("queueInput").value;
+
+    if (!input) {
+        alert("Please enter values");
+        return;
+    }
+
+    const resultBox = document.getElementById("predictionResult");
+    resultBox.innerText = "Processing...";
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                data: input.split(",").map(Number)
+            })
+        });
+
+        const result = await response.json();
+        console.log("Backend response:", result); // 🔥 IMPORTANT DEBUG
+
+        const value = result.predicted_time ?? result.prediction ?? result.result;
+
+        if (value === undefined) {
+            resultBox.innerText = "Invalid response from server";
+        } else {
+            resultBox.innerText = value + " mins";
+        }
+
+        resultBox.classList.add("pop");
+        setTimeout(() => {
+            resultBox.classList.remove("pop");
+        }, 500);
+
+    } catch (error) {
+        console.error(error);
+        resultBox.innerText = "Error!";
+    }
+}
+</script>
+</body>
+</html>

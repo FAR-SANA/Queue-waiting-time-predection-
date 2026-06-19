@@ -1,0 +1,7 @@
+fastapi
+tensorflow
+numpy
+joblib
+scikit-learn
+jinja2
+python-multipart
